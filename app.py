@@ -227,6 +227,8 @@ def comma_filter(value):
         return value
 
 
+# Initialize database on startup (works with both Flask dev server and Gunicorn)
+init_database()
+
 if __name__ == "__main__":
-    init_database()
     app.run(debug=True)

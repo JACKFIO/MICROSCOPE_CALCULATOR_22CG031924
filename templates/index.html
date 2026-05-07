@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}Calculator - Microscope Specimen Size Calculator{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body text-center bg-primary text-white rounded">
+                <h2 class="card-title mb-2"><i class="bi bi-microscope me-2"></i>Microscope Specimen Size Calculator</h2>
+                <p class="card-text mb-0 opacity-75">Calculate real-world specimen sizes from microscope images</p>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-7">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="mb-0 text-primary"><i class="bi bi-sliders me-2"></i>Calculation Parameters</h5>
+                    </div>
+                    <div class="card-body">
+                        <form action="{{ url_for('calculate') }}" method="POST" enctype="multipart/form-data" id="calcForm">
+                            <div class="mb-3">
+                                <label for="username" class="form-label fw-semibold">
+                                    <i class="bi bi-person me-1"></i>Username <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control form-control-lg" id="username" name="username" placeholder="Enter your username" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="specimen_image" class="form-label fw-semibold">
+                                    <i class="bi bi-image me-1"></i>Specimen Image
+                                </label>
+                                <div class="input-group">
+                                    <input type="file" class="form-control" id="specimen_image" name="specimen_image" accept="image/*" onchange="previewImage(this)">
+                                </div>
+                                <div class="form-text text-muted">Upload an image of the specimen (optional but recommended)</div>
+                                <div id="imagePreviewContainer" class="mt-3 d-none">
+                                    <div class="border rounded p-2 bg-light">
+                                        <img id="imagePreview" class="img-fluid rounded" style="max-height: 250px;" alt="Preview">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="microscope_type" class="form-label fw-semibold">
+                                    <i class="bi bi-eye me-1"></i>Microscope Type <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select form-select-lg" id="microscope_type" name="microscope_type" required>
+                                    <option value="" selected disabled>-- Select Microscope Type --</option>
+                                    {% for name, mag in microscopes.items() %}
+                                    <option value="{{ name }}">{{ name }} [{{ mag|comma }}x]</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="measured_size" class="form-label fw-semibold">
+                                    <i class="bi bi-rulers me-1"></i>Measured Size (mm) <span class="text-danger">*</span>
+                                </label>
+                                <input type="number" class="form-control form-control-lg" id="measured_size" name="measured_size" step="any" min="0.000001" placeholder="e.g., 5.25" required>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="output_unit" class="form-label fw-semibold">
+                                    <i class="bi bi-arrow-left-right me-1"></i>Output Unit <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select form-select-lg" id="output_unit" name="output_unit" required>
+                                    <option value="" selected disabled>-- Select Output Unit --</option>
+                                    {% for unit, factor in units.items() %}
+                                    <option value="{{ unit }}">{{ unit }} (1 mm = {{ factor|comma }} {{ unit }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="bi bi-calculator me-2"></i>Calculate Real Size
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="mb-0 text-success"><i class="bi bi-clipboard-check me-2"></i>Result</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if show_result %}
+                        <div class="result-container">
+                            <div class="text-center mb-4">
+                                <div class="badge bg-success fs-4 p-3 rounded-pill">
+                                    {{ "{:,.6f}".format(result.real_size_converted) }} {{ result.output_unit }}
+                                </div>
+                            </div>
+                            <div class="bg-light p-3 rounded border">
+                                <h6 class="fw-bold text-primary mb-3"><i class="bi bi-journal-text me-2"></i>Calculation Breakdown</h6>
+                                <div class="mb-2"><span class="text-muted">Record ID:</span><span class="fw-semibold float-end">#{{ result.record_id }}</span></div>
+                                <div class="mb-2"><span class="text-muted">User:</span><span class="fw-semibold float-end">{{ result.username }}</span></div>
+                                <hr class="my-2">
+                                <div class="mb-2"><span class="text-muted">Microscope:</span><span class="fw-semibold float-end">{{ result.microscope_type }}</span></div>
+                                <div class="mb-2"><span class="text-muted">Magnification:</span><span class="fw-semibold float-end">{{ "{:,}".format(result.magnification) }}x</span></div>
+                                <div class="mb-2"><span class="text-muted">Measured Size:</span><span class="fw-semibold float-end">{{ result.measured_size }} mm</span></div>
+                                <hr class="my-2">
+                                <div class="mb-2"><span class="text-muted">Formula:</span><span class="fw-semibold float-end">Real = Measured / Mag</span></div>
+                                <div class="mb-2"><span class="text-muted">Step 1 (mm):</span><span class="fw-semibold float-end">{{ "{:.10f}".format(result.real_size_mm) }} mm</span></div>
+                                <div class="mb-2"><span class="text-muted">Conversion:</span><span class="fw-semibold float-end">x {{ "{:,}".format(result.conversion_factor|int) }}</span></div>
+                                <hr class="my-2">
+                                <div class="alert alert-success mb-0">
+                                    <strong>Final Answer:</strong><br>
+                                    <span class="fs-5">{{ "{:,.6f}".format(result.real_size_converted) }} {{ result.output_unit }}</span>
+                                </div>
+                            </div>
+                            {% if result.image_path %}
+                            <div class="mt-3">
+                                <h6 class="fw-bold text-primary"><i class="bi bi-image me-2"></i>Uploaded Specimen</h6>
+                                <img src="{{ url_for('uploaded_file', filename=result.image_path.split('/')[-1]) }}" class="img-fluid rounded border shadow-sm" alt="Specimen Image">
+                            </div>
+                            {% endif %}
+                            <div class="mt-3 text-center">
+                                <a href="{{ url_for('history') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-clock-history me-1"></i>View in History</a>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="text-center text-muted py-5">
+                            <i class="bi bi-calculator display-1 opacity-25"></i>
+                            <p class="mt-3">Fill in the form and click "Calculate" to see results here.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function previewImage(input) {
+    const container = document.getElementById('imagePreviewContainer');
+    const preview = document.getElementById('imagePreview');
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            preview.src = e.target.result;
+            container.classList.remove('d-none');
+        }
+        reader.readAsDataURL(input.files[0]);
+    } else {
+        container.classList.add('d-none');
+    }
+}
+</script>
+{% endblock %}

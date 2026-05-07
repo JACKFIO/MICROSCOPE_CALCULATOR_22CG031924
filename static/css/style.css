@@ -1,0 +1,67 @@
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+main { flex: 1; }
+.navbar-brand { font-size: 1.4rem; }
+.card {
+    border-radius: 12px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.card-header {
+    border-bottom: 2px solid #e9ecef;
+    border-radius: 12px 12px 0 0 !important;
+}
+.form-control:focus, .form-select:focus {
+    border-color: #2874a6;
+    box-shadow: 0 0 0 0.2rem rgba(40, 116, 166, 0.25);
+}
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+}
+.btn-primary {
+    background-color: #2874a6;
+    border-color: #2874a6;
+}
+.btn-primary:hover {
+    background-color: #1a5276;
+    border-color: #1a5276;
+}
+.result-container {
+    animation: fadeIn 0.5s ease-in;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.table { font-size: 0.95rem; }
+.table thead th {
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 0.5px;
+}
+.badge { font-weight: 500; padding: 0.5em 0.8em; }
+.alert {
+    border-radius: 10px;
+    border: none;
+}
+footer { margin-top: auto; }
+.font-monospace {
+    font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+}
+#imagePreviewContainer { transition: all 0.3s ease; }
+#imagePreview {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+}
+@media (max-width: 768px) {
+    .navbar-brand { font-size: 1.1rem; }
+    .card-body { padding: 1rem; }
+    .table { font-size: 0.85rem; }
+}

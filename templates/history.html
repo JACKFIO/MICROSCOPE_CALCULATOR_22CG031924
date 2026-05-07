@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}History - Microscope Specimen Size Calculator{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-11">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="text-primary mb-1"><i class="bi bi-clock-history me-2"></i>Calculation History</h2>
+                <p class="text-muted mb-0">View and manage all saved calculations</p>
+            </div>
+            <a href="{{ url_for('index') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>New Calculation</a>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-0">
+                {% if records %}
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped mb-0 align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th class="ps-4">ID</th>
+                                <th>Username</th>
+                                <th>Microscope Type</th>
+                                <th class="text-center">Magnification</th>
+                                <th class="text-end">Measured (mm)</th>
+                                <th class="text-end">Real Size</th>
+                                <th class="text-center">Unit</th>
+                                <th>Timestamp</th>
+                                <th class="text-center">Image</th>
+                                <th class="text-center pe-4">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in records %}
+                            <tr>
+                                <td class="ps-4 fw-semibold">#{{ record.id }}</td>
+                                <td><span class="badge bg-info text-dark"><i class="bi bi-person me-1"></i>{{ record.username }}</span></td>
+                                <td>{{ record.microscope_type }}</td>
+                                <td class="text-center"><span class="badge bg-secondary">{{ "{:,}".format(record.magnification) }}x</span></td>
+                                <td class="text-end font-monospace">{{ "{:.4f}".format(record.measured_size_mm) }}</td>
+                                <td class="text-end font-monospace fw-semibold text-primary">{{ "{:.6f}".format(record.real_size_converted) }}</td>
+                                <td class="text-center"><span class="badge bg-light text-dark border">{{ record.output_unit }}</span></td>
+                                <td class="text-muted small">{{ record.timestamp }}</td>
+                                <td class="text-center">
+                                    {% if record.image_path %}
+                                    <a href="{{ url_for('uploaded_file', filename=record.image_path.split('/')[-1]) }}" target="_blank" class="btn btn-sm btn-outline-primary"><i class="bi bi-image"></i></a>
+                                    {% else %}
+                                    <span class="text-muted"><i class="bi bi-dash-circle"></i></span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center pe-4">
+                                    <form action="{{ url_for('delete', record_id=record.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete record #{{ record.id }}?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="p-3 bg-light border-top">
+                    <small class="text-muted"><i class="bi bi-info-circle me-1"></i>Showing {{ records|length }} record(s)</small>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-inbox display-1 text-muted opacity-25"></i>
+                    <h4 class="mt-3 text-muted">No Records Found</h4>
+                    <p class="text-muted">Calculations you perform will appear here.</p>
+                    <a href="{{ url_for('index') }}" class="btn btn-primary mt-2"><i class="bi bi-calculator me-1"></i>Perform First Calculation</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
